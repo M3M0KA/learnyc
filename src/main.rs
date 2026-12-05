@@ -1,4 +1,4 @@
-//! # CLI Driver (`learny`)
+//! # CLI Driver (`learnyc`)
 //!
 //! Connects every compiler stage together from command-line arguments:
 //! 1. Read `<input.lrn>`
@@ -30,10 +30,10 @@ struct CliOptions {
 
 fn print_usage() {
     eprintln!(
-        "learny - a tiny educational compiler for .lrn files using LLVM\n\
+        "learnyc - a tiny educational compiler for .lrn files using LLVM\n\
          \n\
          USAGE:\n\
-         \x20   learny <input.lrn> [OPTIONS]\n\
+         \x20   learnyc <input.lrn> [OPTIONS]\n\
          \n\
          OPTIONS:\n\
          \x20   -o <file>       Output executable path (default: input stem)\n\

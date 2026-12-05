@@ -79,7 +79,7 @@ cargo run -- examples/hello.lrn --run
 
 CLI options:
 ```text
-learny <input.lrn> [OPTIONS]
+learnyc <input.lrn> [OPTIONS]
 
 OPTIONS:
     -o <file>       Output executable path (default: input stem)
