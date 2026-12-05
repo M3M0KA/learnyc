@@ -9,7 +9,7 @@ compiler (`lexer` → `ast` → `parser` → `codegen` → `llvm`).
 | # | Exercise | Stages Touched | Test File |
 |---|----------|----------------|-----------|
 | 1 | [Modulo Operator (`%`)](01_modulo_operator.md) | Lexer, AST, Parser, Codegen | [`01_modulo.lrn`](01_modulo.lrn) |
-| 2 | [Logical Operators (`!`, `&&`, `||`)](02_logical_operators.md) | Lexer, AST, Parser, Codegen | [`02_logical.lrn`](02_logical.lrn) |
+| 2 | [Logical Operators (`!`, `&&`, `\|\|`)](02_logical_operators.md) | Lexer, AST, Parser, Codegen | [`02_logical.lrn`](02_logical.lrn) |
 | 3 | [`break` and `continue`](03_break_and_continue.md) | Lexer, AST, Parser, Codegen | [`03_break_continue.lrn`](03_break_continue.lrn) |
 | 4 | [`for` Loops via Desugaring](04_for_loop_desugaring.md) | Lexer, Parser (no codegen!) | [`04_for_loop.lrn`](04_for_loop.lrn) |
 | 5 | [Backend & Assembly Explorations](05_backend_explorations.md) | LLVM / `llc` / `lld` / `inkwell` | — |

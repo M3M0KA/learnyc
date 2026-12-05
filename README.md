@@ -151,7 +151,7 @@ Ready to extend `learny` yourself? Check out [`exercises/README.md`](exercises/R
 | # | Exercise | What You'll Learn |
 |---|----------|-------------------|
 | 1 | [Modulo Operator (`%`)](exercises/01_modulo_operator.md) | Wiring a new operator through all 4 compiler stages |
-| 2 | [Logical Operators (`!`, `&&`, `||`)](exercises/02_logical_operators.md) | Precedence & short-circuiting with LLVM basic blocks |
+| 2 | [Logical Operators (`!`, `&&`, `\|\|`)](exercises/02_logical_operators.md) | Precedence & short-circuiting with LLVM basic blocks |
 | 3 | [`break` and `continue`](exercises/03_break_and_continue.md) | Tracking loop targets in `codegen.rs` |
 | 4 | [`for` Loops via Desugaring](exercises/04_for_loop_desugaring.md) | Adding syntax in `parser.rs` without touching `codegen.rs` |
 | 5 | [Backend & Assembly Explorations](exercises/05_backend_explorations.md) | Inspecting x86-64 assembly, `llc` + `ld.lld`, or `inkwell` |
