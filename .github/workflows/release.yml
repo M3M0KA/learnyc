@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM & Clang
+        run: sudo apt-get update && sudo apt-get install -y llvm clang
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Package release archive
+        run: |
+          tar -czf "learnyc-${{ github.ref_name }}-x86_64-linux-gnu.tar.gz" \
+            -C target/release learnyc \
+            -C ../.. README.md LICENSE
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            "learnyc-${{ github.ref_name }}-x86_64-linux-gnu.tar.gz" \
+            --title "learnyc ${{ github.ref_name }}" \
+            --generate-notes

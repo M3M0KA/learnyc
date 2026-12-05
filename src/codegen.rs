@@ -13,6 +13,7 @@
 //!    - Allocate a stack slot in the function's `entry:` block with `alloca i64`.
 //!    - Read the variable with `load i64, ptr %slot`.
 //!    - Write the variable with `store i64 %val, ptr %slot`.
+//!
 //!    Then LLVM's **`mem2reg`** optimization pass automatically promotes all of
 //!    those stack slots into pure SSA registers!
 //!

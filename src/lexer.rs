@@ -96,9 +96,9 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>, String> {
                 i += 1;
             }
             let text: String = chars[start..i].iter().collect();
-            let value = text
-                .parse::<i64>()
-                .map_err(|_| format!("Line {line}: integer literal '{text}' is out of i64 range"))?;
+            let value = text.parse::<i64>().map_err(|_| {
+                format!("Line {line}: integer literal '{text}' is out of i64 range")
+            })?;
             tokens.push(Token {
                 kind: TokenKind::Int(value),
                 line,

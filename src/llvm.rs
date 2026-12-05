@@ -91,8 +91,12 @@ pub fn optimize_ir(
         return Err(format!("'{opt_bin}' failed:\n{stderr}"));
     }
 
-    std::fs::read_to_string(opt_ir_path)
-        .map_err(|e| format!("Failed to read optimized IR '{}': {e}", opt_ir_path.display()))
+    std::fs::read_to_string(opt_ir_path).map_err(|e| {
+        format!(
+            "Failed to read optimized IR '{}': {e}",
+            opt_ir_path.display()
+        )
+    })
 }
 
 /// Compiles textual LLVM IR (`ir_path`) into a native executable at `output_bin`

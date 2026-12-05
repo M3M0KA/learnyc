@@ -27,7 +27,9 @@ fn compile_and_run(source: &str, opt_level: OptLevel) -> (i32, String, String, S
     let opt_ir = llvm::optimize_ir(&raw_ll, &opt_ll, opt_level).expect("opt failed");
     llvm::compile_ir_to_binary(&opt_ll, &bin_path).expect("clang failed");
 
-    let output = Command::new(&bin_path).output().expect("failed to run binary");
+    let output = Command::new(&bin_path)
+        .output()
+        .expect("failed to run binary");
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     let code = output.status.code().unwrap_or(-1);
 
