@@ -1,0 +1,31 @@
+// fibonacci.lrn — Demonstrates functions, recursion, if/else, and while loops.
+
+fn fib_rec(n) {
+    if n <= 1 {
+        return n;
+    }
+    return fib_rec(n - 1) + fib_rec(n - 2);
+}
+
+fn fib_iter(n) {
+    let a = 0;
+    let b = 1;
+    let i = 0;
+    while i < n {
+        let next = a + b;
+        a = b;
+        b = next;
+        i = i + 1;
+    }
+    return a;
+}
+
+fn main() {
+    let i = 0;
+    while i < 8 {
+        print(fib_rec(i));
+        i = i + 1;
+    }
+    print(fib_iter(10));
+    return 0;
+}

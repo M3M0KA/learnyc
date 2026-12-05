@@ -1,0 +1,24 @@
+// optimize_demo.lrn — Great for comparing `--emit-ir` vs `--emit-opt-ir`!
+//
+// With -O2, LLVM will:
+//   1. Promote `alloca` stack variables to SSA registers (mem2reg).
+//   2. Fold `2 + 3 * 10` into `32` at compile time (constant folding).
+//   3. Inline `square(x)` directly into `main()`.
+//   4. Delete the unreachable `if 0 { ... }` branch (dead-code elimination).
+
+fn square(x) {
+    return x * x;
+}
+
+fn main() {
+    let x = 2 + 3 * 10;
+    let y = square(5);
+
+    if 0 {
+        // Dead code: LLVM removes this entire block at -O1/-O2/-O3!
+        print(999999);
+    }
+
+    print(x + y);
+    return 0;
+}

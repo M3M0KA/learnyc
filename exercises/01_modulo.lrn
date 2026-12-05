@@ -1,0 +1,8 @@
+// Test file for Exercise 1: Modulo Operator (%)
+
+fn main() {
+    print(10 % 3);       // 1
+    print(12 % 4);       // 0
+    print(2 + 10 % 3 * 0); // 2 (verifies % has same precedence as *)
+    return 0;
+}

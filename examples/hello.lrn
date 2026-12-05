@@ -1,0 +1,10 @@
+// hello.lrn — A minimal first learny program.
+// Demonstrates variables, arithmetic, and `print(...)`.
+
+fn main() {
+    let a = 10;
+    let b = 32;
+    let sum = a + b;
+    print(sum);
+    return 0;
+}

@@ -1,0 +1,157 @@
+# `learny` — A Minimal Educational Compiler in Rust + LLVM
+
+`learny` (`.lrn`) is a tiny, zero-dependency Rust compiler built specifically for **learning how a compiler works end-to-end**, from raw source text to an LLVM-optimized native executable.
+
+---
+
+## How the Compiler Pipeline Works
+
+```text
+  program.lrn  (source text)
+       │
+       ▼  1. Lexer (src/lexer.rs)
+  Vec<Token>   (keywords, identifiers, numbers, operators)
+       │
+       ▼  2. Parser (src/parser.rs)
+  ast::Program (Abstract Syntax Tree in src/ast.rs)
+       │
+       ▼  3. Codegen (src/codegen.rs)
+  program.ll   (unoptimized textual LLVM IR)
+       │
+       ▼  4. LLVM Backend (src/llvm.rs)
+       ├─► opt -passes="default<O2>"   ──► optimized LLVM IR
+       └─► clang                       ──► native executable
+```
+
+Each stage is intentionally small and heavily commented. Read the source files in order like a book:
+1. [`src/lexer.rs`](src/lexer.rs) — turning characters into tokens
+2. [`src/ast.rs`](src/ast.rs) — representing syntax as a tree
+3. [`src/parser.rs`](src/parser.rs) — recursive descent & operator precedence
+4. [`src/codegen.rs`](src/codegen.rs) — lowering the AST to LLVM 19 IR (`alloca`/`load`/`store`, opaque `ptr`, basic blocks)
+5. [`src/llvm.rs`](src/llvm.rs) — running `opt` and `clang`
+6. [`src/main.rs`](src/main.rs) — CLI driver
+
+---
+
+## Repository Layout
+
+```text
+├── src/           Compiler stages (lexer, ast, parser, codegen, llvm, main)
+├── examples/      Runnable .lrn programs (hello, fibonacci, optimize_demo)
+├── exercises/     Hands-on compiler exercises with starter .lrn test files
+└── tests/         End-to-end integration tests
+```
+
+---
+
+## The `learny` (`.lrn`) Language
+
+Everything in `learny` is a signed 64-bit integer (`i64`)—no type annotations needed.
+
+- **Comments**: `// single-line comment`
+- **Functions**: `fn add(a, b) { return a + b; }` (entry point is `fn main() { ... }`)
+- **Variables**: `let x = 10;` and reassignment `x = x + 1;`
+- **Control flow**: `if cond { ... } else { ... }` and `while cond { ... }` (`0` is false, nonzero is true)
+- **Operators**: `+`, `-`, `*`, `/`, unary `-`, and comparisons `==`, `!=`, `<`, `<=`, `>`, `>=` (evaluate to `1` or `0`)
+- **Built-in output**: `print(expr);` (prints an `i64` followed by a newline via `libc`'s `printf`)
+
+---
+
+## Requirements & Building
+
+You need:
+- **Rust** (`cargo` / `rustc`)
+- **LLVM & Clang** (`opt` and `clang`, including versioned binaries like `opt-19` / `clang-19`)
+
+Build and run all tests:
+```bash
+cargo test
+```
+
+---
+
+## Usage
+
+Compile and run an example in one command:
+```bash
+cargo run -- examples/hello.lrn --run
+```
+
+CLI options:
+```text
+learny <input.lrn> [OPTIONS]
+
+OPTIONS:
+    -o <file>       Output executable path (default: input stem)
+    -O0             Disable LLVM optimizations
+    -O1             Basic LLVM optimizations
+    -O2             Standard LLVM optimizations (default)
+    -O3             Aggressive LLVM optimizations
+    --emit-tokens   Print tokens from Stage 1 (lexer)
+    --emit-ast      Print AST from Stage 2 (parser)
+    --emit-ir       Print unoptimized LLVM IR from Stage 3 (codegen)
+    --emit-opt-ir   Print optimized LLVM IR from Stage 4 (opt)
+    --run           Run the compiled executable immediately
+```
+
+---
+
+## Seeing LLVM Optimization in Action
+
+Run [`examples/optimize_demo.lrn`](examples/optimize_demo.lrn) with both `--emit-ir` and `--emit-opt-ir`:
+
+```bash
+cargo run -- examples/optimize_demo.lrn -O2 --emit-ir --emit-opt-ir --run
+```
+
+In the unoptimized IR (`--emit-ir`), you will see:
+- Stack allocations (`alloca i64`) and `load`/`store` instructions for `x` and `y`
+- Runtime arithmetic (`mul`, `add`)
+- A call to `@learny_square`
+- The unreachable `if 0 { print(999999); }` branch
+
+In the optimized IR (`--emit-opt-ir`), LLVM (`opt -passes="default<O2>"`) has:
+1. Promoted stack variables to SSA registers (**`mem2reg`**)
+2. Inlined `square(5)` into `main`
+3. Folded `2 + 3 * 10 + 25` into the constant **`57`** at compile time
+4. Deleted the dead `if 0` branch (**dead-code elimination**)
+
+So `@learny_main()` collapses down to just calling `printf("%lld\n", 57)` and returning `0`!
+
+---
+
+## Things to Try Right Now
+
+Before changing any code, try these quick experiments to see every layer of the stack:
+
+1. **Inspect every front-end stage** on [`examples/hello.lrn`](examples/hello.lrn):
+   ```bash
+   cargo run -- examples/hello.lrn --emit-tokens --emit-ast --emit-ir --run
+   ```
+2. **Compare `-O0` vs `-O2` IR** on [`examples/fibonacci.lrn`](examples/fibonacci.lrn):
+   ```bash
+   cargo run -- examples/fibonacci.lrn -O0 --emit-opt-ir
+   cargo run -- examples/fibonacci.lrn -O2 --emit-opt-ir
+   ```
+3. **See what the compiled binary links against** (notice `libc.so.6` for `printf`):
+   ```bash
+   cargo run -- examples/hello.lrn -o /tmp/hello_lrn && ldd /tmp/hello_lrn
+   ```
+4. **Disassemble the native machine code** generated by LLVM:
+   ```bash
+   objdump -d -M intel /tmp/hello_lrn | grep -A 20 "<learny_main>:"
+   ```
+
+---
+
+## Hands-On Exercises
+
+Ready to extend `learny` yourself? Check out [`exercises/README.md`](exercises/README.md) for guided tasks and `.lrn` test files:
+
+| # | Exercise | What You'll Learn |
+|---|----------|-------------------|
+| 1 | [Modulo Operator (`%`)](exercises/01_modulo_operator.md) | Wiring a new operator through all 4 compiler stages |
+| 2 | [Logical Operators (`!`, `&&`, `||`)](exercises/02_logical_operators.md) | Precedence & short-circuiting with LLVM basic blocks |
+| 3 | [`break` and `continue`](exercises/03_break_and_continue.md) | Tracking loop targets in `codegen.rs` |
+| 4 | [`for` Loops via Desugaring](exercises/04_for_loop_desugaring.md) | Adding syntax in `parser.rs` without touching `codegen.rs` |
+| 5 | [Backend & Assembly Explorations](exercises/05_backend_explorations.md) | Inspecting x86-64 assembly, `llc` + `ld.lld`, or `inkwell` |

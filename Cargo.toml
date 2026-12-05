@@ -1,0 +1,9 @@
+[package]
+name = "learnyc"
+version = "0.1.0"
+edition = "2021"
+description = "A minimal, educational compiler for the learny (.lrn) language using LLVM."
+
+# Notice: zero external dependencies!
+# Keeping this project dependency-free makes it easy to read every single line
+# of the compiler pipeline from source text all the way to native machine code.

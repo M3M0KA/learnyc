@@ -1,0 +1,14 @@
+// Test file for Exercise 2: Logical Operators (!, &&, ||)
+
+fn side_effect() {
+    print(999);
+    return 1;
+}
+
+fn main() {
+    print(!0);                  // 1
+    print(!42);                 // 0
+    print(0 && side_effect());  // 0 (must NOT print 999!)
+    print(1 || side_effect());  // 1 (must NOT print 999!)
+    return 0;
+}
